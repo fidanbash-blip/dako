@@ -35,7 +35,7 @@ function fmt(n,c){return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:['
 function render(){
  const list=$('list');list.innerHTML='';
  cards.forEach(card=>{
-  const el=document.createElement('article');el.className='currency-card';
+  const el=document.createElement('article');el.className='currency-card';el.dataset.cardId=card.id;
   const head=document.createElement('div');head.className='card-head';
   const select=document.createElement('select');select.className='currency-select';select.setAttribute('aria-label','Валюта');
   currencies.forEach(([code,label])=>{const op=document.createElement('option');op.value=code;op.textContent=code+' · '+label;op.selected=code===card.currency;select.append(op)});
@@ -67,8 +67,14 @@ async function convert(anchorId,force=false){
    return {id:target.id,value:amount*data.rate,date:data.date,rate:data.rate};
   }));
   if(current!==requestId)return;
-  results.forEach(r=>{const c=cards.find(x=>x.id===r.id);if(c)c.value=String(Number(r.value.toFixed(6)))});
-  render();
+  results.forEach(r=>{
+   const c=cards.find(x=>x.id===r.id);
+   if(c){
+    c.value=String(Number(r.value.toFixed(6)));
+    const input=$('list').querySelector('[data-card-id="'+r.id+'"] .amount');
+    if(input)input.value=fmt(Number(r.value),c.currency);
+   }
+  });
   const dates=results.map(x=>x.date).filter(Boolean);const date=dates.sort().at(-1);
   $('updated').textContent=date?'Курс на '+new Date(date+'T12:00:00').toLocaleDateString('ru-RU'):'Суммы пересчитаны';
   $('status').textContent='● Готово';
