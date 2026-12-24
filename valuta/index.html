@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Валюта">
+<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon.svg">
+<title>Валюта — конвертер</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--card:#151f31;--muted:#91a0b8;--text:#f4f7fb;--accent:#70e0b1;--line:#2a3850}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% -15%,#1d3450,var(--bg) 55%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
+main{max-width:520px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 28px}.brand{font-size:12px;color:var(--muted);letter-spacing:.12em}.status{font-size:12px;color:var(--accent)}h1{font-size:32px;letter-spacing:-.04em;margin:0 0 8px}.sub{color:var(--muted);font-size:14px;margin-bottom:26px}
+.panel{background:rgba(21,31,49,.96);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 18px 55px #0005}.label{font-size:12px;color:var(--muted);margin:0 0 10px 2px}
+input,select{width:100%;background:#0e1726;border:1px solid var(--line);border-radius:15px;padding:16px;color:var(--text);font-size:17px;outline:none}input{font-size:30px;font-weight:650;font-variant-numeric:tabular-nums}input:focus,select:focus{border-color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr 48px 1fr;gap:9px;align-items:end;margin:18px 0}.swap{width:48px;height:49px;border:1px solid var(--line);border-radius:14px;background:#223149;color:var(--accent);font-size:22px}
+.result{margin-top:20px;background:linear-gradient(135deg,#1b3c3b,#172b37);border:1px solid #315b54;border-radius:18px;padding:18px}.caption{font-size:12px;color:#a9c9c1;margin-bottom:8px}.output{font-size:clamp(29px,8vw,42px);font-weight:750;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.rate{font-size:13px;color:#b5c8c4;margin-top:10px;line-height:1.5}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 3px 0;color:var(--muted);font-size:12px}button{cursor:pointer}.refresh{background:transparent;border:0;color:var(--accent);font-size:13px;padding:8px 0}.note{font-size:12px;color:var(--muted);line-height:1.5;margin:18px 4px 0}.error{color:#ff9c9c;font-size:13px;margin-top:12px;display:none}
+@media(max-width:380px){.panel{padding:15px}.row{gap:6px}select{font-size:13px;padding:14px 7px}}
+</style></head><body><main>
+<div class="top"><div class="brand">КОНВЕРТЕР ВАЛЮТ</div><div class="status" id="status">● Готов к работе</div></div>
+<h1>Сколько это<br>в другой валюте?</h1><div class="sub">Введите сумму и выберите валюты.</div>
+<section class="panel"><div class="label">СУММА</div><input id="amount" type="number" inputmode="decimal" min="0" step="any" value="100">
+<div class="row"><div><div class="label">ИЗ ВАЛЮТЫ</div><select id="from"></select></div><button class="swap" id="swap" aria-label="Поменять валюты">⇄</button><div><div class="label">В ВАЛЮТУ</div><select id="to"></select></div></div>
+<div class="result"><div class="caption">ПОЛУЧИТСЯ</div><div class="output" id="output">—</div><div class="rate" id="rate">Загрузка курса…</div></div>
+<div class="error" id="error"></div><div class="bottom"><span id="updated">Справочный курс</span><button class="refresh" id="refresh">Обновить ↻</button></div></section>
+<div class="note">Справочный курс Frankfurter. В банке или обменнике сумма может отличаться из-за комиссии и собственного курса. Для получения курса нужен интернет.</div>
+</main><script>
+const API='https://api.frankfurter.dev/v2';
+const currencies=[['RUB','Российский рубль'],['USD','Доллар США'],['EUR','Евро'],['TRY','Турецкая лира'],['BRL','Бразильский реал'],['AED','Дирхам ОАЭ'],['KZT','Казахстанский тенге'],['GEL','Грузинский лари'],['GBP','Фунт стерлингов'],['CNY','Китайский юань'],['JPY','Японская иена'],['THB','Тайский бат'],['INR','Индийская рупия'],['CHF','Швейцарский франк'],['CAD','Канадский доллар'],['AUD','Австралийский доллар'],['PLN','Польский злотый'],['AMD','Армянский драм'],['AZN','Азербайджанский манат'],['UZS','Узбекский сум']];
+const $=id=>document.getElementById(id);
+for(const id of ['from','to'])$(id).innerHTML=currencies.map(([c,n])=>'<option value="'+c+'">'+c+' — '+n+'</option>').join('');
+$('from').value='USD';$('to').value='RUB';
+const fmt=(n,c)=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:c==='JPY'||c==='KRW'?0:2}).format(n)+' '+c;
+let timer;
+async function convert(){const amount=Number($('amount').value),from=$('from').value,to=$('to').value;$('error').style.display='none';if(!Number.isFinite(amount)||amount<0){$('output').textContent='—';return}
+if(from===to){$('output').textContent=fmt(amount,to);$('rate').textContent='1 '+from+' = 1 '+to;$('updated').textContent='Одинаковые валюты';return}
+$('status').textContent='● Получаем курс';$('output').textContent='…';
+try{const res=await fetch(API+'/rate/'+encodeURIComponent(from)+'/'+encodeURIComponent(to));if(!res.ok)throw Error('Курс для этой пары временно недоступен.');const d=await res.json();if(!d.rate)throw Error('Не удалось получить курс.');$('output').textContent=fmt(amount*d.rate,to);$('rate').textContent='1 '+from+' = '+new Intl.NumberFormat('ru-RU',{maximumFractionDigits:6}).format(d.rate)+' '+to;$('updated').textContent='Дата курса: '+new Date(d.date+'T12:00:00').toLocaleDateString('ru-RU');$('status').textContent='● Курс получен'}
+catch(e){$('output').textContent='—';$('error').textContent=e.message+' Проверьте интернет и попробуйте снова.';$('error').style.display='block';$('status').textContent='● Нет соединения'}}
+$('amount').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(convert,200)});$('from').addEventListener('change',convert);$('to').addEventListener('change',convert);$('swap').addEventListener('click',()=>{const a=$('from').value;$('from').value=$('to').value;$('to').value=a;convert()});$('refresh').addEventListener('click',convert);
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));convert();
+</script></body></html>
