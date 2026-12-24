@@ -10,7 +10,7 @@
 :root{color-scheme:dark;--bg:#0b1220;--card:#151f31;--muted:#91a0b8;--text:#f4f7fb;--accent:#70e0b1;--line:#2a3850}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% -15%,#1d3450,var(--bg) 55%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
 main{max-width:520px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 28px}.brand{font-size:12px;color:var(--muted);letter-spacing:.12em}.status{font-size:12px;color:var(--accent)}h1{font-size:32px;letter-spacing:-.04em;margin:0 0 8px}.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
-.list{display:grid;gap:11px}.currency-card{background:rgba(21,31,49,.96);border:1px solid var(--line);border-radius:19px;padding:14px 15px;box-shadow:0 10px 30px #0002}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.currency-select{flex:1;min-width:0;background:transparent;border:0;color:var(--text);font-size:14px;font-weight:650;padding:5px 24px 5px 0;outline:none}.currency-select:focus{color:var(--accent)}.currency-select option,.add-select option{background:#151f31;color:#f4f7fb}.remove{width:30px;height:30px;border:0;border-radius:9px;background:#263449;color:#aab7c9;font-size:19px;line-height:1}.amount{width:100%;background:transparent;border:0;color:var(--text);font-size:29px;font-weight:650;font-variant-numeric:tabular-nums;padding:2px 0;outline:none;min-width:0}.amount:focus{color:var(--accent)}.amount::placeholder{color:#66758c}
+.list{display:grid;gap:11px}.currency-card{background:rgba(21,31,49,.96);border:1px solid var(--line);border-radius:19px;padding:14px 15px;box-shadow:0 10px 30px #0002}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.drag-handle{width:30px;height:30px;flex:0 0 30px;border:0;border-radius:9px;background:#263449;color:#91a0b8;font-size:20px;line-height:1;touch-action:none;cursor:grab}.currency-card.dragging{opacity:.45}.currency-select{flex:1;min-width:0;background:transparent;border:0;color:var(--text);font-size:14px;font-weight:650;padding:5px 24px 5px 0;outline:none}.currency-select:focus{color:var(--accent)}.currency-select option,.add-select option{background:#151f31;color:#f4f7fb}.remove{width:30px;height:30px;border:0;border-radius:9px;background:#263449;color:#aab7c9;font-size:19px;line-height:1}.amount{width:100%;background:transparent;border:0;color:var(--text);font-size:29px;font-weight:650;font-variant-numeric:tabular-nums;padding:2px 0;outline:none;min-width:0}.amount:focus{color:var(--accent)}.amount::placeholder{color:#66758c}
 .actions{display:flex;gap:10px;margin-top:14px}.add-select{flex:1;min-width:0;background:#172438;border:1px solid var(--line);border-radius:14px;color:var(--text);padding:0 12px;font-size:14px;min-height:48px}.add-btn{border:1px solid #315b54;border-radius:14px;background:#1b3c3b;color:var(--accent);font-size:14px;font-weight:650;padding:0 17px;min-height:48px}.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 3px 0;color:var(--muted);font-size:12px}.refresh{background:transparent;border:0;color:var(--accent);font-size:13px;padding:8px 0}.note{font-size:12px;color:var(--muted);line-height:1.5;margin:18px 4px 0}.error{color:#ff9c9c;font-size:13px;margin:12px 4px 0;display:none}.hint{color:var(--muted);font-size:12px;margin:0 4px 14px}
 @media(max-width:380px){body{padding-left:12px;padding-right:12px}.currency-card{padding:12px}.amount{font-size:26px}}
 </style></head>
@@ -25,10 +25,13 @@ main{max-width:520px;margin:auto}.top{display:flex;justify-content:space-between
 </main>
 <script>
 const API='https://api.frankfurter.dev/v2';
-const currencies=[['RUB','Российский рубль'],['USD','Доллар США'],['EUR','Евро'],['BRL','Бразильский реал'],['TRY','Турецкая лира'],['THB','Тайский бат'],['AED','Дирхам ОАЭ'],['KZT','Казахстанский тенге'],['GEL','Грузинский лари'],['GBP','Фунт стерлингов'],['CNY','Китайский юань'],['JPY','Японская иена'],['INR','Индийская рупия'],['CHF','Швейцарский франк'],['CAD','Канадский доллар'],['AUD','Австралийский доллар'],['PLN','Польский злотый'],['AMD','Армянский драм'],['AZN','Азербайджанский манат'],['UZS','Узбекский сум']];
+const currencies=[['RUB','Российский рубль'],['USD','Доллар США'],['EUR','Евро'],['BRL','Бразильский реал'],['TRY','Турецкая лира'],['THB','Тайский бат'],['AED','Дирхам ОАЭ'],['KZT','Казахстанский тенге'],['CNY','Китайский юань'],['GEL','Грузинский лари'],['GBP','Фунт стерлингов'],['CNY','Китайский юань'],['JPY','Японская иена'],['INR','Индийская рупия'],['CHF','Швейцарский франк'],['CAD','Канадский доллар'],['AUD','Австралийский доллар'],['PLN','Польский злотый'],['AMD','Армянский драм'],['AZN','Азербайджанский манат'],['UZS','Узбекский сум']];
 const $=id=>document.getElementById(id);
-let cards=[{id:1,currency:'RUB',value:'100'},{id:2,currency:'USD',value:''},{id:3,currency:'EUR',value:''},{id:4,currency:'BRL',value:''},{id:5,currency:'TRY',value:''},{id:6,currency:'THB',value:''},{id:7,currency:'AED',value:''},{id:8,currency:'KZT',value:''}];
-let nextId=9, timer=null, requestId=0;
+let cards=[{id:1,currency:'RUB',value:'100'},{id:2,currency:'USD',value:''},{id:3,currency:'EUR',value:''},{id:4,currency:'BRL',value:''},{id:5,currency:'TRY',value:''},{id:6,currency:'THB',value:''},{id:7,currency:'AED',value:''},{id:8,currency:'KZT',value:''},{id:9,currency:'CNY',value:''}];
+let nextId=10, timer=null, requestId=0;
+const ORDER_KEY='valuta-card-order-v1';
+try{const saved=JSON.parse(localStorage.getItem(ORDER_KEY)||'null');if(Array.isArray(saved)){const byCode=new Map(cards.map(c=>[c.currency,c]));const ordered=saved.map(code=>byCode.get(code)).filter(Boolean);cards.forEach(c=>{if(!ordered.includes(c))ordered.push(c)});cards=ordered;}}catch(e){}
+function saveOrder(){try{localStorage.setItem(ORDER_KEY,JSON.stringify(cards.map(c=>c.currency)))}catch(e){}}
 const nameOf=c=>currencies.find(x=>x[0]===c)?.[1]||c;
 function fmt(n,c){return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:['JPY','KRW','UZS'].includes(c)?0:2}).format(n)}
 function render(){
@@ -36,6 +39,7 @@ function render(){
  cards.forEach(card=>{
   const el=document.createElement('article');el.className='currency-card';el.dataset.cardId=card.id;
   const head=document.createElement('div');head.className='card-head';
+  const handle=document.createElement('button');handle.type='button';handle.className='drag-handle';handle.textContent='≡';handle.setAttribute('aria-label','Переместить блок');handle.addEventListener('pointerdown',e=>startDrag(e,el));head.append(handle);
   const select=document.createElement('select');select.className='currency-select';select.setAttribute('aria-label','Валюта');
   currencies.forEach(([code,label])=>{const op=document.createElement('option');op.value=code;op.textContent=code+' · '+label;op.selected=code===card.currency;select.append(op)});
   select.addEventListener('change',()=>{card.currency=select.value;render();scheduleConvert(card.id)});
@@ -49,6 +53,27 @@ function render(){
  $('addCurrency').innerHTML='';
  available.forEach(([c,n])=>{const o=document.createElement('option');o.value=c;o.textContent=c+' — '+n;$('addCurrency').append(o)});
  $('addBtn').disabled=!available.length;$('addBtn').style.opacity=available.length?1:.45;
+}
+let dragCard=null;
+function startDrag(e,el){
+ if(e.button!==undefined&&e.button!==0)return;
+ e.preventDefault();dragCard=el;el.classList.add('dragging');
+ const move=ev=>{
+  if(!dragCard)return;
+  const y=ev.clientY;
+  const siblings=[...$('list').querySelectorAll('.currency-card:not(.dragging)')];
+  let before=null;
+  for(const item of siblings){const rect=item.getBoundingClientRect();if(y<rect.top+rect.height/2){before=item;break}}
+  $('list').insertBefore(dragCard,before);
+ };
+ const end=()=>{
+  if(!dragCard)return;
+  dragCard.classList.remove('dragging');dragCard=null;
+  cards=[...$('list').querySelectorAll('.currency-card')].map(el=>cards.find(c=>String(c.id)===el.dataset.cardId)).filter(Boolean);
+  saveOrder();
+  window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);
+ };
+ window.addEventListener('pointermove',move);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
 }
 function scheduleConvert(anchorId){requestId++;clearTimeout(timer);timer=setTimeout(()=>convert(anchorId),300)}
 async function convert(anchorId,force=false){
@@ -83,6 +108,6 @@ async function convert(anchorId,force=false){
 }
 $('addBtn').addEventListener('click',()=>{const c=$('addCurrency').value;if(!c)return;cards.push({id:nextId++,currency:c,value:''});render();scheduleConvert(cards[0].id)});
 $('refresh').addEventListener('click',()=>convert(cards.find(c=>c.value!=='')?.id||cards[0].id,true));
-render();convert(cards[0].id);
+render();saveOrder();convert(cards[0].id);
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
