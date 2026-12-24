@@ -42,7 +42,7 @@ function render(){
   select.addEventListener('change',()=>{card.currency=select.value;render();scheduleConvert(card.id)});
   head.append(select);
   if(cards.length>2){const remove=document.createElement('button');remove.type='button';remove.className='remove';remove.textContent='×';remove.setAttribute('aria-label','Убрать '+card.currency);remove.addEventListener('click',()=>{cards=cards.filter(x=>x.id!==card.id);render();scheduleConvert(cards[0].id)});head.append(remove)}
-  const input=document.createElement('input');input.className='amount';input.type='number';input.inputMode='decimal';input.min='0';input.step='any';input.placeholder='0';input.value=card.value;input.setAttribute('aria-label','Сумма в '+card.currency);
+  const input=document.createElement('input');input.className='amount';input.type='text';input.inputMode='decimal';input.autocomplete='off';input.spellcheck=false;input.placeholder='0';input.value=card.value;input.setAttribute('aria-label','Сумма в '+card.currency);
   input.addEventListener('input',()=>{card.value=input.value;scheduleConvert(card.id)});
   el.append(head,input);list.append(el);
  });
@@ -51,10 +51,10 @@ function render(){
  available.forEach(([c,n])=>{const o=document.createElement('option');o.value=c;o.textContent=c+' — '+n;$('addCurrency').append(o)});
  $('addBtn').disabled=!available.length;$('addBtn').style.opacity=available.length?1:.45;
 }
-function scheduleConvert(anchorId){clearTimeout(timer);timer=setTimeout(()=>convert(anchorId),220)}
+function scheduleConvert(anchorId){requestId++;clearTimeout(timer);timer=setTimeout(()=>convert(anchorId),300)}
 async function convert(anchorId,force=false){
  const anchor=cards.find(c=>c.id===anchorId)||cards[0];if(!anchor)return;
- const amount=Number(anchor.value);
+ const amount=Number(String(anchor.value).trim().replace(',','.'));
  if(anchor.value===''||!Number.isFinite(amount)||amount<0){$('status').textContent='● Введите сумму';return}
  const current=++requestId;$('error').style.display='none';$('status').textContent='● Обновляем суммы';
  const targets=cards.filter(c=>c.id!==anchor.id);
@@ -70,9 +70,11 @@ async function convert(anchorId,force=false){
   results.forEach(r=>{
    const c=cards.find(x=>x.id===r.id);
    if(c){
-    c.value=String(Number(r.value.toFixed(6)));
     const input=$('list').querySelector('[data-card-id="'+r.id+'"] .amount');
-    if(input)input.value=String(Number(r.value.toFixed(6)));
+    if(input!==document.activeElement){
+     c.value=String(Number(r.value.toFixed(6)));
+     if(input)input.value=String(Number(r.value.toFixed(6)));
+    }
    }
   });
   const dates=results.map(x=>x.date).filter(Boolean);const date=dates.sort().at(-1);
