@@ -26,7 +26,7 @@ main{max-width:520px;margin:auto}.top{display:flex;justify-content:space-between
 </main>
 <script>
 const API='https://api.frankfurter.dev/v2';
-const currencies=[['RUB','Российский рубль'],['USD','Доллар США'],['EUR','Евро'],['TRY','Турецкая лира'],['BRL','Бразильский реал'],['AED','Дирхам ОАЭ'],['KZT','Казахстанский тенге'],['GEL','Грузинский лари'],['GBP','Фунт стерлингов'],['CNY','Китайский юань'],['JPY','Японская иена'],['THB','Тайский бат'],['INR','Индийская рупия'],['CHF','Швейцарский франк'],['CAD','Канадский доллар'],['AUD','Австралийский доллар'],['PLN','Польский злотый'],['AMD','Армянский драм'],['AZN','Азербайджанский манат'],['UZS','Узбекский сум']];
+const currencies=[['RUB','Российский рубль'],['USD','Доллар США'],['EUR','Евро'],['BRL','Бразильский реал'],['TRY','Турецкая лира'],['THB','Тайский бат'],['AED','Дирхам ОАЭ'],['KZT','Казахстанский тенге'],['GEL','Грузинский лари'],['GBP','Фунт стерлингов'],['CNY','Китайский юань'],['JPY','Японская иена'],['INR','Индийская рупия'],['CHF','Швейцарский франк'],['CAD','Канадский доллар'],['AUD','Австралийский доллар'],['PLN','Польский злотый'],['AMD','Армянский драм'],['AZN','Азербайджанский манат'],['UZS','Узбекский сум']];
 const $=id=>document.getElementById(id);
 let cards=[{id:1,currency:'RUB',value:'100'},{id:2,currency:'USD',value:''},{id:3,currency:'EUR',value:''},{id:4,currency:'BRL',value:''},{id:5,currency:'TRY',value:''},{id:6,currency:'THB',value:''},{id:7,currency:'AED',value:''},{id:8,currency:'KZT',value:''}];
 let nextId=9, timer=null, requestId=0;
