@@ -15,14 +15,13 @@ main{max-width:520px;margin:auto}.top{display:flex;justify-content:space-between
 @media(max-width:380px){body{padding-left:12px;padding-right:12px}.currency-card{padding:12px}.amount{font-size:26px}}
 </style></head>
 <body><main>
-<div class="top"><div class="brand">КОНВЕРТЕР ВАЛЮТ</div><div class="status" id="status">● Готов к работе</div></div>
-<h1>Все валюты<br>в одном месте</h1><div class="sub">Меняйте сумму в любом блоке — остальные пересчитаются автоматически.</div>
-<div class="hint">Выберите валюты, которые хотите сравнивать:</div>
-<section class="list" id="list" aria-label="Список валют"></section>
-<div class="actions"><select class="add-select" id="addCurrency" aria-label="Выбрать валюту для добавления"></select><button class="add-btn" id="addBtn" type="button">＋ Добавить</button></div>
+<div class="top"><div class="brand"></div><div class="status" id="status" aria-live="polite"></div></div>
+<h1 hidden></h1><div class="sub" hidden></div><div class="hint" hidden></div>
+<section class="list" id="list" aria-label="Валюты"></section>
+<div class="actions"><select class="add-select" id="addCurrency" aria-label="Валюта для добавления"></select><button class="add-btn" id="addBtn" type="button" aria-label="Добавить валюту">＋</button></div>
 <div class="error" id="error" role="alert"></div>
-<div class="bottom"><span id="updated">Справочный курс</span><button class="refresh" id="refresh" type="button">Обновить ↻</button></div>
-<div class="note">Справочные курсы Frankfurter. Измените сумму в любом поле — она станет исходной для пересчёта всех остальных валют. В банке или обменнике сумма может отличаться из-за комиссии и собственного курса. Для обновления курсов нужен интернет.</div>
+<div class="bottom"><span id="updated" hidden></span><button class="refresh" id="refresh" type="button" aria-label="Обновить курс">↻</button></div>
+<div class="note" hidden></div>
 </main>
 <script>
 const API='https://api.frankfurter.dev/v2';
