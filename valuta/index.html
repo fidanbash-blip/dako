@@ -72,7 +72,7 @@ async function convert(anchorId,force=false){
    if(c){
     c.value=String(Number(r.value.toFixed(6)));
     const input=$('list').querySelector('[data-card-id="'+r.id+'"] .amount');
-    if(input)input.value=fmt(Number(r.value),c.currency);
+    if(input)input.value=String(Number(r.value.toFixed(6)));
    }
   });
   const dates=results.map(x=>x.date).filter(Boolean);const date=dates.sort().at(-1);
