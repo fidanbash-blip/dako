@@ -9,34 +9,73 @@
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--card:#151f31;--muted:#91a0b8;--text:#f4f7fb;--accent:#70e0b1;--line:#2a3850}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% -15%,#1d3450,var(--bg) 55%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text)}
-main{max-width:520px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 28px}.brand{font-size:12px;color:var(--muted);letter-spacing:.12em}.status{font-size:12px;color:var(--accent)}h1{font-size:32px;letter-spacing:-.04em;margin:0 0 8px}.sub{color:var(--muted);font-size:14px;margin-bottom:26px}
-.panel{background:rgba(21,31,49,.96);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 18px 55px #0005}.label{font-size:12px;color:var(--muted);margin:0 0 10px 2px}
-input,select{width:100%;background:#0e1726;border:1px solid var(--line);border-radius:15px;padding:16px;color:var(--text);font-size:17px;outline:none}input{font-size:30px;font-weight:650;font-variant-numeric:tabular-nums}input:focus,select:focus{border-color:var(--accent)}
-.row{display:grid;grid-template-columns:1fr 48px 1fr;gap:9px;align-items:end;margin:18px 0}.swap{width:48px;height:49px;border:1px solid var(--line);border-radius:14px;background:#223149;color:var(--accent);font-size:22px}
-.result{margin-top:20px;background:linear-gradient(135deg,#1b3c3b,#172b37);border:1px solid #315b54;border-radius:18px;padding:18px}.caption{font-size:12px;color:#a9c9c1;margin-bottom:8px}.output{font-size:clamp(29px,8vw,42px);font-weight:750;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.rate{font-size:13px;color:#b5c8c4;margin-top:10px;line-height:1.5}
-.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 3px 0;color:var(--muted);font-size:12px}button{cursor:pointer}.refresh{background:transparent;border:0;color:var(--accent);font-size:13px;padding:8px 0}.note{font-size:12px;color:var(--muted);line-height:1.5;margin:18px 4px 0}.error{color:#ff9c9c;font-size:13px;margin-top:12px;display:none}
-@media(max-width:380px){.panel{padding:15px}.row{gap:6px}select{font-size:13px;padding:14px 7px}}
-</style></head><body><main>
+main{max-width:520px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 28px}.brand{font-size:12px;color:var(--muted);letter-spacing:.12em}.status{font-size:12px;color:var(--accent)}h1{font-size:32px;letter-spacing:-.04em;margin:0 0 8px}.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+.list{display:grid;gap:11px}.currency-card{background:rgba(21,31,49,.96);border:1px solid var(--line);border-radius:19px;padding:14px 15px;box-shadow:0 10px 30px #0002}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.currency-select{flex:1;min-width:0;background:transparent;border:0;color:var(--text);font-size:14px;font-weight:650;padding:5px 24px 5px 0;outline:none}.currency-select:focus{color:var(--accent)}.currency-select option,.add-select option{background:#151f31;color:#f4f7fb}.remove{width:30px;height:30px;border:0;border-radius:9px;background:#263449;color:#aab7c9;font-size:19px;line-height:1}.amount{width:100%;background:transparent;border:0;color:var(--text);font-size:29px;font-weight:650;font-variant-numeric:tabular-nums;padding:2px 0;outline:none;min-width:0}.amount:focus{color:var(--accent)}.amount::placeholder{color:#66758c}
+.actions{display:flex;gap:10px;margin-top:14px}.add-select{flex:1;min-width:0;background:#172438;border:1px solid var(--line);border-radius:14px;color:var(--text);padding:0 12px;font-size:14px;min-height:48px}.add-btn{border:1px solid #315b54;border-radius:14px;background:#1b3c3b;color:var(--accent);font-size:14px;font-weight:650;padding:0 17px;min-height:48px}.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 3px 0;color:var(--muted);font-size:12px}.refresh{background:transparent;border:0;color:var(--accent);font-size:13px;padding:8px 0}.note{font-size:12px;color:var(--muted);line-height:1.5;margin:18px 4px 0}.error{color:#ff9c9c;font-size:13px;margin:12px 4px 0;display:none}.hint{color:var(--muted);font-size:12px;margin:0 4px 14px}
+@media(max-width:380px){body{padding-left:12px;padding-right:12px}.currency-card{padding:12px}.amount{font-size:26px}}
+</style></head>
+<body><main>
 <div class="top"><div class="brand">КОНВЕРТЕР ВАЛЮТ</div><div class="status" id="status">● Готов к работе</div></div>
-<h1>Сколько это<br>в другой валюте?</h1><div class="sub">Введите сумму и выберите валюты.</div>
-<section class="panel"><div class="label">СУММА</div><input id="amount" type="number" inputmode="decimal" min="0" step="any" value="100">
-<div class="row"><div><div class="label">ИЗ ВАЛЮТЫ</div><select id="from"></select></div><button class="swap" id="swap" aria-label="Поменять валюты">⇄</button><div><div class="label">В ВАЛЮТУ</div><select id="to"></select></div></div>
-<div class="result"><div class="caption">ПОЛУЧИТСЯ</div><div class="output" id="output">—</div><div class="rate" id="rate">Загрузка курса…</div></div>
-<div class="error" id="error"></div><div class="bottom"><span id="updated">Справочный курс</span><button class="refresh" id="refresh">Обновить ↻</button></div></section>
-<div class="note">Справочный курс Frankfurter. В банке или обменнике сумма может отличаться из-за комиссии и собственного курса. Для получения курса нужен интернет.</div>
-</main><script>
+<h1>Все валюты<br>в одном месте</h1><div class="sub">Меняйте сумму в любом блоке — остальные пересчитаются автоматически.</div>
+<div class="hint">Выберите валюты, которые хотите сравнивать:</div>
+<section class="list" id="list" aria-label="Список валют"></section>
+<div class="actions"><select class="add-select" id="addCurrency" aria-label="Выбрать валюту для добавления"></select><button class="add-btn" id="addBtn" type="button">＋ Добавить</button></div>
+<div class="error" id="error" role="alert"></div>
+<div class="bottom"><span id="updated">Справочный курс</span><button class="refresh" id="refresh" type="button">Обновить ↻</button></div>
+<div class="note">Справочные курсы Frankfurter. Измените сумму в любом поле — она станет исходной для пересчёта всех остальных валют. В банке или обменнике сумма может отличаться из-за комиссии и собственного курса. Для обновления курсов нужен интернет.</div>
+</main>
+<script>
 const API='https://api.frankfurter.dev/v2';
 const currencies=[['RUB','Российский рубль'],['USD','Доллар США'],['EUR','Евро'],['TRY','Турецкая лира'],['BRL','Бразильский реал'],['AED','Дирхам ОАЭ'],['KZT','Казахстанский тенге'],['GEL','Грузинский лари'],['GBP','Фунт стерлингов'],['CNY','Китайский юань'],['JPY','Японская иена'],['THB','Тайский бат'],['INR','Индийская рупия'],['CHF','Швейцарский франк'],['CAD','Канадский доллар'],['AUD','Австралийский доллар'],['PLN','Польский злотый'],['AMD','Армянский драм'],['AZN','Азербайджанский манат'],['UZS','Узбекский сум']];
 const $=id=>document.getElementById(id);
-for(const id of ['from','to'])$(id).innerHTML=currencies.map(([c,n])=>'<option value="'+c+'">'+c+' — '+n+'</option>').join('');
-$('from').value='USD';$('to').value='RUB';
-const fmt=(n,c)=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:c==='JPY'||c==='KRW'?0:2}).format(n)+' '+c;
-let timer;
-async function convert(){const amount=Number($('amount').value),from=$('from').value,to=$('to').value;$('error').style.display='none';if(!Number.isFinite(amount)||amount<0){$('output').textContent='—';return}
-if(from===to){$('output').textContent=fmt(amount,to);$('rate').textContent='1 '+from+' = 1 '+to;$('updated').textContent='Одинаковые валюты';return}
-$('status').textContent='● Получаем курс';$('output').textContent='…';
-try{const res=await fetch(API+'/rate/'+encodeURIComponent(from)+'/'+encodeURIComponent(to));if(!res.ok)throw Error('Курс для этой пары временно недоступен.');const d=await res.json();if(!d.rate)throw Error('Не удалось получить курс.');$('output').textContent=fmt(amount*d.rate,to);$('rate').textContent='1 '+from+' = '+new Intl.NumberFormat('ru-RU',{maximumFractionDigits:6}).format(d.rate)+' '+to;$('updated').textContent='Дата курса: '+new Date(d.date+'T12:00:00').toLocaleDateString('ru-RU');$('status').textContent='● Курс получен'}
-catch(e){$('output').textContent='—';$('error').textContent=e.message+' Проверьте интернет и попробуйте снова.';$('error').style.display='block';$('status').textContent='● Нет соединения'}}
-$('amount').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(convert,200)});$('from').addEventListener('change',convert);$('to').addEventListener('change',convert);$('swap').addEventListener('click',()=>{const a=$('from').value;$('from').value=$('to').value;$('to').value=a;convert()});$('refresh').addEventListener('click',convert);
-if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));convert();
+let cards=[{id:1,currency:'USD',value:'100'},{id:2,currency:'EUR',value:''},{id:3,currency:'RUB',value:''},{id:4,currency:'TRY',value:''}];
+let nextId=5, timer=null, requestId=0;
+const nameOf=c=>currencies.find(x=>x[0]===c)?.[1]||c;
+function fmt(n,c){return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:['JPY','KRW','UZS'].includes(c)?0:2}).format(n)}
+function render(){
+ const list=$('list');list.innerHTML='';
+ cards.forEach(card=>{
+  const el=document.createElement('article');el.className='currency-card';
+  const head=document.createElement('div');head.className='card-head';
+  const select=document.createElement('select');select.className='currency-select';select.setAttribute('aria-label','Валюта');
+  currencies.forEach(([code,label])=>{const op=document.createElement('option');op.value=code;op.textContent=code+' · '+label;op.selected=code===card.currency;select.append(op)});
+  select.addEventListener('change',()=>{card.currency=select.value;render();scheduleConvert(card.id)});
+  head.append(select);
+  if(cards.length>2){const remove=document.createElement('button');remove.type='button';remove.className='remove';remove.textContent='×';remove.setAttribute('aria-label','Убрать '+card.currency);remove.addEventListener('click',()=>{cards=cards.filter(x=>x.id!==card.id);render();scheduleConvert(cards[0].id)});head.append(remove)}
+  const input=document.createElement('input');input.className='amount';input.type='number';input.inputMode='decimal';input.min='0';input.step='any';input.placeholder='0';input.value=card.value;input.setAttribute('aria-label','Сумма в '+card.currency);
+  input.addEventListener('input',()=>{card.value=input.value;scheduleConvert(card.id)});
+  el.append(head,input);list.append(el);
+ });
+ const available=currencies.filter(([c])=>!cards.some(x=>x.currency===c));
+ $('addCurrency').innerHTML='';
+ available.forEach(([c,n])=>{const o=document.createElement('option');o.value=c;o.textContent=c+' — '+n;$('addCurrency').append(o)});
+ $('addBtn').disabled=!available.length;$('addBtn').style.opacity=available.length?1:.45;
+}
+function scheduleConvert(anchorId){clearTimeout(timer);timer=setTimeout(()=>convert(anchorId),220)}
+async function convert(anchorId,force=false){
+ const anchor=cards.find(c=>c.id===anchorId)||cards[0];if(!anchor)return;
+ const amount=Number(anchor.value);
+ if(anchor.value===''||!Number.isFinite(amount)||amount<0){$('status').textContent='● Введите сумму';return}
+ const current=++requestId;$('error').style.display='none';$('status').textContent='● Обновляем суммы';
+ const targets=cards.filter(c=>c.id!==anchor.id);
+ try{
+  const results=await Promise.all(targets.map(async target=>{
+   if(target.currency===anchor.currency)return {id:target.id,value:amount,date:null,rate:1};
+   const res=await fetch(API+'/rate/'+encodeURIComponent(anchor.currency)+'/'+encodeURIComponent(target.currency));
+   if(!res.ok)throw Error('Не удалось получить курс '+anchor.currency+' → '+target.currency);
+   const data=await res.json();if(!data.rate)throw Error('Курс для '+target.currency+' недоступен');
+   return {id:target.id,value:amount*data.rate,date:data.date,rate:data.rate};
+  }));
+  if(current!==requestId)return;
+  results.forEach(r=>{const c=cards.find(x=>x.id===r.id);if(c)c.value=String(Number(r.value.toFixed(6)))});
+  render();
+  const dates=results.map(x=>x.date).filter(Boolean);const date=dates.sort().at(-1);
+  $('updated').textContent=date?'Курс на '+new Date(date+'T12:00:00').toLocaleDateString('ru-RU'):'Суммы пересчитаны';
+  $('status').textContent='● Готово';
+ }catch(e){if(current!==requestId)return;$('error').textContent=e.message+' Проверьте интернет или выберите другую валюту.';$('error').style.display='block';$('status').textContent='● Ошибка курса'}
+}
+$('addBtn').addEventListener('click',()=>{const c=$('addCurrency').value;if(!c)return;cards.push({id:nextId++,currency:c,value:''});render();scheduleConvert(cards[0].id)});
+$('refresh').addEventListener('click',()=>convert(cards.find(c=>c.value!=='')?.id||cards[0].id,true));
+render();convert(cards[0].id);
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
